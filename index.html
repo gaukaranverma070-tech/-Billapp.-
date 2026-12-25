@@ -1,0 +1,1600 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bill Generator - My Store</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Closest geometric sans-serif match to Solomon Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --indigo-deep: #28246A;
+      --violet-royal: #5E62B7;
+      --lavender-soft: #9B8ED2;
+      --pink-pastel: #F8C8E0;
+      --bg-tint: #F6F5FA;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Solomon Sans', 'Outfit', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #ECEAF4;
+      color: var(--indigo-deep);
+      margin: 0;
+      padding: 0;
+    }
+
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background-color: var(--bg-tint);
+      position: relative;
+      box-shadow: 0 20px 60px rgba(40, 36, 106, 0.14);
+      padding-bottom: 104px;
+    }
+
+    .brand-card {
+      background: #FFFFFF;
+      border-radius: 20px;
+      box-shadow: 0 8px 24px rgba(40, 36, 106, 0.06);
+      border: 1px solid rgba(155, 142, 210, 0.22);
+    }
+
+    .gradient-strip {
+      background: linear-gradient(90deg, #F8C8E0 0%, #9B8ED2 45%, #5E62B7 75%, #28246A 100%);
+    }
+
+    .gradient-pill-btn {
+      background: linear-gradient(90deg, #F8C8E0 0%, #9B8ED2 45%, #5E62B7 75%, #28246A 100%);
+      color: #FFFFFF;
+      box-shadow: 0 8px 20px rgba(94, 98, 183, 0.35);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .gradient-pill-btn:active {
+      transform: scale(0.97);
+      box-shadow: 0 4px 12px rgba(94, 98, 183, 0.3);
+    }
+
+    .brand-input {
+      width: 100%;
+      border: 1.5px solid rgba(155, 142, 210, 0.45);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 15px;
+      color: var(--indigo-deep);
+      background-color: #FFFFFF;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .brand-input:focus {
+      border-color: var(--violet-royal);
+      box-shadow: 0 0 0 3px rgba(94, 98, 183, 0.16);
+    }
+
+    .grand-total-strip {
+      background: linear-gradient(90deg, rgba(248, 200, 224, 0.42) 0%, rgba(155, 142, 210, 0.26) 100%);
+      border: 1px solid rgba(155, 142, 210, 0.45);
+      border-radius: 16px;
+    }
+
+    .sticky-footer {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid rgba(155, 142, 210, 0.28);
+      box-shadow: 0 -8px 28px rgba(40, 36, 106, 0.08);
+      z-index: 40;
+    }
+
+    /* Toggle Switch */
+    .toggle-checkbox:checked {
+      background-color: var(--violet-royal);
+    }
+    .toggle-checkbox:checked .toggle-dot {
+      transform: translateX(20px);
+    }
+
+    /* Clean Print Styles for PDF Export */
+    @media print {
+      body {
+        background: #FFFFFF !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #previewModal {
+        position: static !important;
+        display: block !important;
+        background: #FFFFFF !important;
+        padding: 0 !important;
+        overflow: visible !important;
+      }
+      #printableReceipt {
+        box-shadow: none !important;
+        border: none !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        margin: 0 !important;
+        border-radius: 0 !important;
+      }
+      .print-hide-btns {
+        display: none !important;
+      }
+      /* Thermal Printer Mode (58mm / 80mm) */
+      body.print-thermal-58 #printableReceipt {
+        width: 58mm !important;
+        max-width: 58mm !important;
+        font-size: 11px !important;
+        padding: 0 !important;
+        color: #000000 !important;
+      }
+      body.print-thermal-80 #printableReceipt {
+        width: 80mm !important;
+        max-width: 80mm !important;
+        font-size: 12px !important;
+        padding: 0 !important;
+        color: #000000 !important;
+      }
+      body.print-thermal-58 #printableReceipt *,
+      body.print-thermal-80 #printableReceipt * {
+        color: #000000 !important;
+        background: transparent !important;
+        border-color: #000000 !important;
+      }
+      body.print-thermal-58 .gradient-strip,
+      body.print-thermal-80 .gradient-strip {
+        display: none !important;
+      }
+    }
+    .thermal-preview-58 {
+      max-width: 240px !important;
+      margin-left: auto !important;
+      margin-right: auto !important;
+      font-family: 'Courier New', monospace !important;
+    }
+    .thermal-preview-80 {
+      max-width: 310px !important;
+      margin-left: auto !important;
+      margin-right: auto !important;
+      font-family: 'Courier New', monospace !important;
+    }
+    .whatsapp-btn {
+      background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+      color: #FFFFFF;
+      box-shadow: 0 6px 16px rgba(18, 140, 126, 0.3);
+      transition: transform 0.15s ease;
+    }
+    .whatsapp-btn:active {
+      transform: scale(0.97);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell no-print" id="mainApp">
+    <!-- Top Header -->
+    <header class="bg-[#28246A] text-white px-5 pt-5 pb-4 rounded-b-[26px] shadow-lg relative overflow-hidden">
+      <div class="flex items-start justify-between gap-2">
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex shrink-0 items-center justify-center w-8 h-8 rounded-full bg-white/15 text-[#F8C8E0]">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+              </svg>
+            </span>
+            <h1 id="headerShopName" class="text-lg font-bold tracking-tight leading-tight truncate">My Store</h1>
+          </div>
+          <p id="headerShopAddress" class="text-xs text-[#F8C8E0]/90 mt-1 pl-10 truncate">Raipur, Chhattisgarh</p>
+        </div>
+
+        <!-- Header Action Controls: Language Switcher, Recycle Bin, Settings -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <!-- Language Toggle Pill -->
+          <button id="langToggleBtn" type="button" title="Switch Language" class="px-2.5 py-1.5 rounded-full bg-white/12 hover:bg-white/22 active:scale-95 transition text-xs font-bold tracking-wide text-[#F8C8E0] border border-white/20">
+            <span id="langToggleLabel">EN / हिं</span>
+          </button>
+
+          <!-- Bill History Button with Badge -->
+          <button id="openHistoryBtn" type="button" title="Saved Bills History" class="relative p-2 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 transition text-white">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span id="historyBadge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#F8C8E0] text-[#28246A] text-[10px] font-extrabold flex items-center justify-center shadow">0</span>
+          </button>
+
+          <!-- Recycle Bin Button with Badge -->
+          <button id="openBinBtn" type="button" title="Recycle Bin" class="relative p-2 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 transition text-white">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+            <span id="binBadge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#F8C8E0] text-[#28246A] text-[10px] font-extrabold flex items-center justify-center shadow">0</span>
+          </button>
+
+          <!-- Settings Gear Button -->
+          <button id="openSettingsBtn" type="button" title="Settings" class="p-2 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 transition text-white">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Subtle 1-Month Free Trial Status Pill -->
+      <div class="mt-2.5 pl-10 flex items-center">
+        <span id="trialBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/12 border border-[#F8C8E0]/35 text-[10px] font-semibold text-[#F8C8E0] tracking-wide">
+          <span>🎁</span>
+          <span id="trialBadgeText">1-Month Free Trial • 30d left</span>
+        </span>
+      </div>
+
+      <!-- Bill Number & Date Pills -->
+      <div class="mt-4 flex items-center gap-2.5">
+        <div class="flex-1 bg-white/10 rounded-xl px-3 py-1.5 flex items-center justify-between gap-2">
+          <span id="lblBillNo" class="text-[11px] uppercase tracking-wider text-[#F8C8E0] font-semibold">Bill #</span>
+          <input id="billNumberInput" type="text" value="101" class="bg-transparent text-white font-bold text-sm text-right w-20 outline-none border-b border-white/25 focus:border-[#F8C8E0]" />
+        </div>
+        <div class="flex-1 bg-white/10 rounded-xl px-3 py-1.5 flex items-center justify-between gap-2">
+          <span id="lblDate" class="text-[11px] uppercase tracking-wider text-[#F8C8E0] font-semibold">Date</span>
+          <input id="billDateInput" type="date" class="bg-transparent text-white font-semibold text-xs text-right outline-none" style="color-scheme: dark;" />
+        </div>
+      </div>
+
+      <!-- Subtle Palette Gradient Bottom Strip -->
+      <div class="gradient-strip h-1.5 w-full absolute bottom-0 left-0"></div>
+    </header>
+
+    <main class="px-4 pt-4 space-y-4">
+      <!-- 1. Customer Details Card -->
+      <section class="brand-card p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-bold text-[#28246A] flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-[#F8C8E0]/55 text-[#28246A] inline-flex items-center justify-center text-xs">👤</span>
+            <span id="lblCustomerTitle">Customer Details</span>
+          </h2>
+          <span id="lblOptional" class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-[#9B8ED2]/20 text-[#5E62B7]">Optional</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <input id="customerName" type="text" placeholder="Customer Name" class="brand-input" />
+          </div>
+          <div>
+            <input id="customerPhone" type="tel" placeholder="Phone Number" class="brand-input" />
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Items Section -->
+      <section class="space-y-3">
+        <div class="flex items-center justify-between px-1">
+          <h2 class="text-sm font-bold text-[#28246A] flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-[#9B8ED2]/25 text-[#28246A] inline-flex items-center justify-center text-xs">🛒</span>
+            <span id="lblItemsTitle">Items</span>
+          </h2>
+          <span id="itemCountBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#5E62B7]/12 text-[#5E62B7]">2 items</span>
+        </div>
+
+        <!-- Dynamic Item Cards Container -->
+        <div id="itemsContainer" class="space-y-3"></div>
+
+        <!-- Add New Item Pill Button -->
+        <button id="addItemBtn" type="button" class="w-full py-3 rounded-full border-2 border-dashed border-[#9B8ED2] bg-[#9B8ED2]/10 hover:bg-[#9B8ED2]/20 text-[#28246A] font-bold text-sm flex items-center justify-center gap-2 transition active:scale-[0.98]">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-[#5E62B7]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          <span id="lblAddItem">Add New Item</span>
+        </button>
+      </section>
+
+      <!-- 3. Bill Summary Card -->
+      <section class="brand-card p-4 space-y-3.5">
+        <h2 class="text-sm font-bold text-[#28246A] flex items-center gap-2">
+          <span class="w-6 h-6 rounded-full bg-[#F8C8E0]/55 text-[#28246A] inline-flex items-center justify-center text-xs">💰</span>
+          <span id="lblSummaryTitle">Bill Summary</span>
+        </h2>
+
+        <!-- Subtotal -->
+        <div class="flex items-center justify-between text-sm">
+          <span id="lblSubtotal" class="text-[#5E62B7] font-medium">Subtotal</span>
+          <span id="subtotalDisplay" class="font-bold text-[#28246A]">₹0.00</span>
+        </div>
+
+        <!-- Discount Row -->
+        <div class="flex items-center justify-between gap-2 text-sm">
+          <div class="flex items-center gap-2">
+            <span id="lblDiscount" class="text-[#5E62B7] font-medium">Discount</span>
+            <div class="inline-flex rounded-full bg-[#F6F5FA] p-0.5 border border-[#9B8ED2]/35">
+              <button type="button" id="discTypeRs" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#5E62B7] text-white transition">₹</button>
+              <button type="button" id="discTypePct" class="px-2.5 py-0.5 rounded-full text-xs font-bold text-[#5E62B7] transition">%</button>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="discountInput" type="number" min="0" step="any" value="0" class="brand-input !w-20 !py-1.5 !px-2 text-right font-semibold text-sm" />
+            <span id="discountAmountDisplay" class="font-semibold text-[#5E62B7] w-20 text-right">-₹0.00</span>
+          </div>
+        </div>
+
+        <!-- GST Toggle Row -->
+        <div class="flex items-center justify-between gap-2 text-sm">
+          <div class="flex items-center gap-2.5">
+            <span id="lblGst" class="text-[#5E62B7] font-medium">GST</span>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input id="gstToggle" type="checkbox" class="sr-only peer" />
+              <div class="w-11 h-6 bg-[#9B8ED2]/35 rounded-full peer peer-checked:bg-[#5E62B7] transition-colors"></div>
+              <div class="absolute left-1 top-1 w-4 h-4 bg-white rounded-full shadow transition-transform peer-checked:translate-x-5"></div>
+            </label>
+            <select id="gstRateSelect" class="hidden border border-[#9B8ED2]/50 rounded-lg px-2 py-1 text-xs font-bold text-[#28246A] bg-[#F6F5FA] outline-none">
+              <option value="5">5%</option>
+              <option value="12">12%</option>
+              <option value="18" selected>18%</option>
+              <option value="28">28%</option>
+            </select>
+          </div>
+          <span id="gstAmountDisplay" class="font-semibold text-[#5E62B7]">₹0.00</span>
+        </div>
+
+        <!-- Grand Total Strip -->
+        <div class="grand-total-strip px-4 py-3.5 flex items-center justify-between mt-2">
+          <div>
+            <p id="lblGrandTotal" class="text-[11px] uppercase tracking-wider font-bold text-[#5E62B7]">Grand Total</p>
+            <p id="lblTotalPayable" class="text-[11px] text-[#28246A]/70">Total Payable</p>
+          </div>
+          <span id="grandTotalDisplay" class="text-2xl font-extrabold text-[#28246A] tracking-tight">₹0.00</span>
+        </div>
+
+        <!-- Payment Mode & Paid / Due (Udhar) Tracking -->
+        <div class="pt-2 border-t border-dashed border-[#9B8ED2]/40 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span id="lblPaymentMode" class="text-xs font-bold text-[#5E62B7]">Payment Mode</span>
+            <div class="flex items-center gap-1.5" id="paymentModeGroup">
+              <button type="button" data-mode="Cash" class="pay-mode-btn px-3 py-1 rounded-full text-xs font-bold bg-[#5E62B7] text-white transition">Cash</button>
+              <button type="button" data-mode="UPI" class="pay-mode-btn px-3 py-1 rounded-full text-xs font-bold bg-[#F6F5FA] text-[#5E62B7] border border-[#9B8ED2]/35 transition">UPI</button>
+              <button type="button" data-mode="Card" class="pay-mode-btn px-3 py-1 rounded-full text-xs font-bold bg-[#F6F5FA] text-[#5E62B7] border border-[#9B8ED2]/35 transition">Card</button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 text-sm">
+            <label for="paidAmountInput" id="lblPaidAmount" class="text-[#5E62B7] font-medium text-xs">Paid Amount (₹)</label>
+            <div class="flex items-center gap-2">
+              <input id="paidAmountInput" type="number" min="0" step="any" placeholder="0" class="brand-input !w-28 !py-1.5 !px-2.5 text-right font-bold text-sm" />
+            </div>
+          </div>
+
+          <div id="dueBalanceStrip" class="flex items-center justify-between px-3 py-2 rounded-xl bg-[#F6F5FA] border border-[#9B8ED2]/30 text-xs">
+            <span id="lblDueBalance" class="font-bold text-[#5E62B7]">Due Balance (Udhar)</span>
+            <span id="dueBalanceDisplay" class="font-extrabold text-[#28246A]">₹0.00</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Sticky Bottom Action Bar -->
+    <footer class="sticky-footer px-4 py-3.5 no-print">
+      <div class="flex items-center gap-2">
+        <button id="resetBillBtn" type="button" class="px-3.5 py-3 rounded-full border-2 border-[#5E62B7] text-[#5E62B7] font-bold text-xs hover:bg-[#5E62B7]/8 active:scale-95 transition">
+          Reset
+        </button>
+        <button id="saveBillBtn" type="button" class="px-3.5 py-3 rounded-full bg-[#9B8ED2]/25 border border-[#5E62B7]/40 text-[#28246A] font-bold text-xs hover:bg-[#9B8ED2]/40 active:scale-95 transition">
+          Save Bill
+        </button>
+        <button id="previewPdfBtn" type="button" class="flex-1 py-3 rounded-full gradient-pill-btn font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 tracking-wide">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          <span id="lblPreviewPdf">Preview / PDF</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Bill History Modal -->
+  <div id="historyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#28246A]/60 backdrop-blur-sm p-4 no-print">
+    <div class="bg-white rounded-[24px] w-full max-w-md shadow-2xl overflow-hidden border border-[#9B8ED2]/30 flex flex-col max-h-[85vh]">
+      <div class="bg-[#28246A] text-white px-5 py-4 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="text-[#F8C8E0]">🕒</span>
+          <h3 id="lblHistoryTitle" class="font-bold text-base">Bill History</h3>
+        </div>
+        <button id="closeHistoryBtn" class="text-white/80 hover:text-white text-xl font-bold leading-none">&times;</button>
+      </div>
+      <div class="gradient-strip h-1 w-full shrink-0"></div>
+      <div class="p-3 bg-white border-b border-[#9B8ED2]/20 shrink-0">
+        <input id="historySearchInput" type="text" placeholder="Search by name, phone, or bill #..." class="brand-input !py-2 text-xs" />
+      </div>
+      <div id="historyListContainer" class="p-4 space-y-2.5 overflow-y-auto flex-1 bg-[#F6F5FA]"></div>
+    </div>
+  </div>
+
+  <!-- Recycle Bin Modal -->
+  <div id="binModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#28246A]/60 backdrop-blur-sm p-4 no-print">
+    <div class="bg-white rounded-[24px] w-full max-w-md shadow-2xl overflow-hidden border border-[#9B8ED2]/30 flex flex-col max-h-[85vh]">
+      <div class="bg-[#28246A] text-white px-5 py-4 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="text-[#F8C8E0]">🗑️</span>
+          <h3 id="lblBinTitle" class="font-bold text-base">Recycle Bin</h3>
+        </div>
+        <button id="closeBinBtn" class="text-white/80 hover:text-white text-xl font-bold leading-none">&times;</button>
+      </div>
+      <div class="gradient-strip h-1 w-full shrink-0"></div>
+
+      <!-- Bin Filter Tabs -->
+      <div class="px-4 pt-3 pb-2 flex items-center justify-between gap-2 border-b border-[#9B8ED2]/20 shrink-0">
+        <div class="flex items-center gap-1.5">
+          <button type="button" data-tab="all" class="bin-tab px-3 py-1 rounded-full text-xs font-bold bg-[#5E62B7] text-white transition">All</button>
+          <button type="button" data-tab="item" class="bin-tab px-3 py-1 rounded-full text-xs font-bold bg-[#F6F5FA] text-[#5E62B7] transition">Items</button>
+          <button type="button" data-tab="bill" class="bin-tab px-3 py-1 rounded-full text-xs font-bold bg-[#F6F5FA] text-[#5E62B7] transition">Bills</button>
+        </div>
+        <button type="button" id="emptyBinBtn" class="text-xs font-bold text-[#28246A] bg-[#F8C8E0]/55 hover:bg-[#F8C8E0] px-3 py-1 rounded-full transition">
+          Empty Bin
+        </button>
+      </div>
+
+      <!-- Bin Entries List -->
+      <div id="binListContainer" class="p-4 space-y-2.5 overflow-y-auto flex-1 bg-[#F6F5FA]"></div>
+    </div>
+  </div>
+
+  <!-- Invoice Preview / Print Modal -->
+  <div id="previewModal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-[#28246A]/65 backdrop-blur-sm p-4">
+    <div id="printableReceipt" class="bg-white rounded-[24px] w-full max-w-[440px] mx-auto shadow-2xl overflow-hidden my-4 border border-[#9B8ED2]/25">
+      <!-- Receipt Header -->
+      <div class="bg-[#28246A] text-white px-6 py-5 text-center">
+        <h2 id="prevShopName" class="text-xl font-extrabold tracking-tight">My Store</h2>
+        <p id="prevShopAddress" class="text-xs text-[#F8C8E0] mt-1">Raipur, Chhattisgarh</p>
+        <p id="prevShopMeta" class="text-[11px] text-white/80 mt-0.5"></p>
+      </div>
+      <div class="gradient-strip h-1.5 w-full"></div>
+
+      <div class="p-5 space-y-4">
+        <!-- Bill & Customer Info -->
+        <div class="flex justify-between text-xs border-b border-dashed border-[#9B8ED2]/50 pb-3">
+          <div>
+            <p id="lblPrevBillTo" class="font-bold text-[#5E62B7] uppercase tracking-wider text-[10px]">Bill To</p>
+            <p id="prevCustomerName" class="font-bold text-[#28246A] text-sm mt-0.5">Walk-in Customer</p>
+            <p id="prevCustomerPhone" class="text-[#5E62B7]"></p>
+          </div>
+          <div class="text-right">
+            <p id="lblPrevInvoiceInfo" class="font-bold text-[#5E62B7] uppercase tracking-wider text-[10px]">Invoice Info</p>
+            <p class="font-bold text-[#28246A] text-sm mt-0.5"><span id="lblPrevBillPrefix">Bill #</span><span id="prevBillNo">101</span></p>
+            <p id="prevBillDate" class="text-[#5E62B7]"></p>
+          </div>
+        </div>
+
+        <!-- Itemized Table -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs">
+            <thead>
+              <tr class="text-[#5E62B7] border-b border-[#9B8ED2]/35">
+                <th id="lblPrevThItem" class="text-left py-2 font-bold">Item</th>
+                <th id="lblPrevThQty" class="text-center py-2 font-bold w-12">Qty</th>
+                <th id="lblPrevThRate" class="text-right py-2 font-bold w-16">Rate</th>
+                <th id="lblPrevThAmt" class="text-right py-2 font-bold w-20">Amount</th>
+              </tr>
+            </thead>
+            <tbody id="prevItemsBody" class="divide-y divide-[#9B8ED2]/15 text-[#28246A]"></tbody>
+          </table>
+        </div>
+
+        <!-- Totals -->
+        <div class="border-t border-dashed border-[#9B8ED2]/50 pt-3 space-y-1.5 text-xs">
+          <div class="flex justify-between">
+            <span id="lblPrevSubtotal" class="text-[#5E62B7]">Subtotal</span>
+            <span id="prevSubtotal" class="font-semibold text-[#28246A]">₹0.00</span>
+          </div>
+          <div id="prevDiscountRow" class="flex justify-between hidden">
+            <span id="lblPrevDiscount" class="text-[#5E62B7]">Discount</span>
+            <span id="prevDiscount" class="font-semibold text-[#5E62B7]">-₹0.00</span>
+          </div>
+          <div id="prevGstRow" class="flex justify-between hidden">
+            <span id="prevGstLabel" class="text-[#5E62B7]">GST</span>
+            <span id="prevGst" class="font-semibold text-[#28246A]">₹0.00</span>
+          </div>
+          <div class="grand-total-strip px-3.5 py-2.5 flex justify-between items-center mt-2">
+            <span id="lblPrevGrandTotal" class="font-bold text-[#28246A] text-sm">Grand Total</span>
+            <span id="prevGrandTotal" class="font-extrabold text-[#28246A] text-lg">₹0.00</span>
+          </div>
+          <!-- Payment Summary on Receipt -->
+          <div class="pt-2 space-y-1 text-xs border-t border-dashed border-[#9B8ED2]/35 mt-2">
+            <div class="flex justify-between">
+              <span id="lblPrevPayMode" class="text-[#5E62B7]">Payment Mode</span>
+              <span id="prevPayMode" class="font-bold text-[#28246A]">Cash</span>
+            </div>
+            <div class="flex justify-between">
+              <span id="lblPrevPaid" class="text-[#5E62B7]">Paid Amount</span>
+              <span id="prevPaid" class="font-semibold text-[#28246A]">₹0.00</span>
+            </div>
+            <div class="flex justify-between">
+              <span id="lblPrevDue" class="text-[#5E62B7]">Due Balance</span>
+              <span id="prevDue" class="font-bold text-[#28246A]">₹0.00</span>
+            </div>
+          </div>
+        </div>
+
+        <p id="prevFooterMsg" class="text-center text-[11px] text-[#9B8ED2] font-medium pt-2">
+          Thank you for shopping with us! 🙏
+        </p>
+
+        <!-- Print Format Selector (Standard / Thermal 58mm / 80mm) -->
+        <div class="pt-2 print-hide-btns border-t border-[#9B8ED2]/20">
+          <div class="flex items-center justify-center gap-1.5 mb-3">
+            <button type="button" data-format="standard" class="print-fmt-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#5E62B7] text-white transition">Standard</button>
+            <button type="button" data-format="58" class="print-fmt-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#F6F5FA] text-[#5E62B7] border border-[#9B8ED2]/35 transition">Thermal 58mm</button>
+            <button type="button" data-format="80" class="print-fmt-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#F6F5FA] text-[#5E62B7] border border-[#9B8ED2]/35 transition">Thermal 80mm</button>
+          </div>
+
+          <!-- Action Buttons (hidden on print) -->
+          <div class="flex items-center gap-2">
+            <button id="closePreviewBtn" type="button" class="px-3 py-2.5 rounded-full border-2 border-[#5E62B7] text-[#5E62B7] font-bold text-xs">
+              Close
+            </button>
+            <button id="whatsappShareBtn" type="button" class="flex-1 py-2.5 rounded-full whatsapp-btn font-bold text-xs flex items-center justify-center gap-1">
+              <span>WhatsApp</span>
+            </button>
+            <button id="printPdfBtn" type="button" class="flex-1 py-2.5 rounded-full gradient-pill-btn font-bold text-xs">
+              Print / PDF
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[60] hidden bg-[#28246A] text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg border border-[#F8C8E0]/40 no-print"></div>
+
+  <script>
+    // Translation Dictionary (English & Hindi)
+    const I18N = {
+      en: {
+        defaultShopName: 'My Store',
+        defaultFooter: 'Thank you for shopping with us! 🙏',
+        billNo: 'Bill #',
+        date: 'Date',
+        customerTitle: 'Customer Details',
+        optional: 'Optional',
+        custNamePh: 'Customer Name',
+        custPhonePh: 'Phone Number',
+        itemsTitle: 'Items',
+        itemSingle: 'item',
+        itemPlural: 'items',
+        itemNamePh: 'Item name',
+        qty: 'Qty',
+        rate: 'Rate (₹)',
+        amount: 'Amount',
+        addItem: 'Add New Item',
+        summaryTitle: 'Bill Summary',
+        subtotal: 'Subtotal',
+        discount: 'Discount',
+        gst: 'GST',
+        grandTotal: 'Grand Total',
+        totalPayable: 'Total Payable',
+        reset: 'Reset',
+        previewPdf: 'Preview / PDF',
+        settingsTitle: 'Shop Settings',
+        settingName: 'Shop Name',
+        settingAddress: 'Address',
+        settingPhone: 'Phone Number',
+        settingGst: 'GSTIN (Optional)',
+        settingGstPh: 'e.g. 22AAAAA0000A1Z5',
+        settingFooter: 'Receipt Footer Message',
+        saveDetails: 'Save Details',
+        binTitle: 'Recycle Bin',
+        tabAll: 'All',
+        tabItem: 'Items',
+        tabBill: 'Bills',
+        emptyBin: 'Empty Bin',
+        binEmptyMsg: 'Recycle Bin is empty.',
+        restore: 'Restore',
+        deletePerm: 'Delete',
+        typeItem: 'Item',
+        typeBill: 'Bill',
+        prevBillTo: 'Bill To',
+        walkIn: 'Walk-in Customer',
+        prevInvoiceInfo: 'Invoice Info',
+        thItem: 'Item',
+        thQty: 'Qty',
+        thRate: 'Rate',
+        thAmt: 'Amount',
+        close: 'Close',
+        printPdf: 'Print / Save as PDF',
+        toastSaved: 'Shop details saved!',
+        toastItemMovedBin: 'Item moved to Recycle Bin',
+        toastBillMovedBin: 'Bill saved to Recycle Bin & reset!',
+        toastNewBill: 'New bill ready',
+        toastItemRestored: 'Item restored to bill!',
+        toastBillRestored: 'Bill restored!',
+        toastDeletedPerm: 'Deleted permanently',
+        toastBinEmptied: 'Recycle Bin emptied',
+        toastMinItem: 'At least 1 item required',
+        langLabel: 'EN / हिं',
+        paymentMode: 'Payment Mode',
+        paidAmount: 'Paid Amount (₹)',
+        dueBalance: 'Due Balance (Udhar)',
+        changeLabel: 'Change to Return',
+        saveBill: 'Save Bill',
+        historyTitle: 'Bill History',
+        historySearchPh: 'Search by name, phone, or bill #...',
+        historyEmpty: 'No saved bills yet.',
+        viewPrint: 'View / Print',
+        whatsapp: 'WhatsApp',
+        toastBillSaved: 'Bill saved to History!',
+        toastBillDeletedToBin: 'Saved bill moved to Recycle Bin'
+      },
+      hi: {
+        defaultShopName: 'मेरी दुकान',
+        defaultFooter: 'खरीदारी के लिए धन्यवाद! पुनः पधारें 🙏',
+        billNo: 'बिल #',
+        date: 'तारीख',
+        customerTitle: 'कस्टमर की जानकारी',
+        optional: 'वैकल्पिक',
+        custNamePh: 'कस्टमर का नाम',
+        custPhonePh: 'फोन नंबर',
+        itemsTitle: 'सामान (Items)',
+        itemSingle: 'आइटम',
+        itemPlural: 'आइटम',
+        itemNamePh: 'आइटम का नाम लिखें',
+        qty: 'मात्रा',
+        rate: 'रेट (₹)',
+        amount: 'रकम',
+        addItem: 'नया आइटम जोड़ें',
+        summaryTitle: 'बिल का सारांश',
+        subtotal: 'सब-टोटल',
+        discount: 'छूट (Discount)',
+        gst: 'GST',
+        grandTotal: 'कुल राशि',
+        totalPayable: 'कुल देय राशि',
+        reset: 'रीसेट',
+        previewPdf: 'प्रीव्यू / PDF',
+        settingsTitle: 'दुकान की सेटिंग्स',
+        settingName: 'दुकान का नाम',
+        settingAddress: 'पता',
+        settingPhone: 'फोन नंबर',
+        settingGst: 'GST नंबर (वैकल्पिक)',
+        settingGstPh: 'जैसे: 22AAAAA0000A1Z5',
+        settingFooter: 'रसीद का नीचे का मैसेज',
+        saveDetails: 'सेव करें',
+        binTitle: 'रीसायकल बिन',
+        tabAll: 'सभी',
+        tabItem: 'आइटम',
+        tabBill: 'बिल',
+        emptyBin: 'बिन खाली करें',
+        binEmptyMsg: 'रीसायकल बिन खाली है।',
+        restore: 'वापस लाएँ',
+        deletePerm: 'हमेशा के लिए हटाएँ',
+        typeItem: 'आइटम',
+        typeBill: 'बिल',
+        prevBillTo: 'कस्टमर',
+        walkIn: 'सामान्य ग्राहक',
+        prevInvoiceInfo: 'बिल जानकारी',
+        thItem: 'आइटम',
+        thQty: 'मात्रा',
+        thRate: 'रेट',
+        thAmt: 'रकम',
+        close: 'बंद करें',
+        printPdf: 'प्रिंट / PDF सेव करें',
+        toastSaved: 'दुकान की जानकारी सेव हो गई!',
+        toastItemMovedBin: 'आइटम रीसायकल बिन में भेजा गया',
+        toastBillMovedBin: 'पिछला बिल रीसायकल बिन में सेव हुआ',
+        toastNewBill: 'नया बिल तैयार है',
+        toastItemRestored: 'आइटम बिल में वापस आ गया!',
+        toastBillRestored: 'पूरा बिल वापस आ गया!',
+        toastDeletedPerm: 'हमेशा के लिए हटाया गया',
+        toastBinEmptied: 'रीसायकल बिन खाली हो गया',
+        toastMinItem: 'कम से कम 1 आइटम होना चाहिए',
+        langLabel: 'हिं / EN',
+        paymentMode: 'पेमेंट मोड',
+        paidAmount: 'जमा राशि / Paid (₹)',
+        dueBalance: 'बाकी उधार (Due)',
+        changeLabel: 'वापस देना (Change)',
+        saveBill: 'बिल सेव करें',
+        historyTitle: 'बिल हिस्ट्री',
+        historySearchPh: 'नाम, फोन या बिल # से खोजें...',
+        historyEmpty: 'अभी कोई सेव किया हुआ बिल नहीं है।',
+        viewPrint: 'देखें / प्रिंट',
+        whatsapp: 'WhatsApp',
+        toastBillSaved: 'बिल हिस्ट्री में सेव हो गया!',
+        toastBillDeletedToBin: 'बिल रीसायकल बिन में भेज दिया गया'
+      }
+    };
+
+    const STORAGE_KEYS = {
+      settings: 'billgen_shop_settings',
+      lang: 'billgen_lang',
+      bin: 'billgen_recycle_bin',
+      history: 'billgen_bill_history',
+      trialStart: 'billgen_trial_start_date'
+    };
+
+    const TRIAL_DAYS = 30;
+    const DEFAULT_SETTINGS = {
+      name: '',
+      address: 'Raipur, Chhattisgarh',
+      phone: '',
+      gstin: '',
+      footer: ''
+    };
+
+    let currentLang = loadLang();
+    let shopSettings = loadSettings();
+    let recycleBin = loadBin();
+    let billHistory = loadHistory();
+    let activeBinTab = 'all';
+    let discountMode = 'rs'; // 'rs' or 'pct'
+    let paymentMode = 'Cash';
+    let paidManuallyEdited = false;
+    let printFormat = 'standard'; // 'standard', '58', '80'
+    let activePreviewSnapshot = null;
+    let items = [
+      { id: Date.now() + 1, name: 'Basmati Rice (1kg)', qty: 2, rate: 60 },
+      { id: Date.now() + 2, name: 'Refined Oil (1L)', qty: 1, rate: 140 }
+    ];
+
+    // DOM References
+    const itemsContainer = document.getElementById('itemsContainer');
+    const itemCountBadge = document.getElementById('itemCountBadge');
+    const subtotalDisplay = document.getElementById('subtotalDisplay');
+    const discountInput = document.getElementById('discountInput');
+    const discountAmountDisplay = document.getElementById('discountAmountDisplay');
+    const gstToggle = document.getElementById('gstToggle');
+    const gstRateSelect = document.getElementById('gstRateSelect');
+    const gstAmountDisplay = document.getElementById('gstAmountDisplay');
+    const grandTotalDisplay = document.getElementById('grandTotalDisplay');
+    const discTypeRs = document.getElementById('discTypeRs');
+    const discTypePct = document.getElementById('discTypePct');
+    const billDateInput = document.getElementById('billDateInput');
+    const billNumberInput = document.getElementById('billNumberInput');
+    const binBadge = document.getElementById('binBadge');
+    const binListContainer = document.getElementById('binListContainer');
+    const historyBadge = document.getElementById('historyBadge');
+    const historyListContainer = document.getElementById('historyListContainer');
+    const paidAmountInput = document.getElementById('paidAmountInput');
+    const dueBalanceDisplay = document.getElementById('dueBalanceDisplay');
+    const dueBalanceStrip = document.getElementById('dueBalanceStrip');
+    const lblDueBalance = document.getElementById('lblDueBalance');
+    function init() {
+      billDateInput.value = new Date().toISOString().split('T')[0];
+      applyLanguage();
+      applyShopSettingsToUI();
+      updateBinBadge();
+      updateHistoryBadge();
+      updateTrialBadge();
+      renderItems();
+      calculateTotals();
+    }
+
+    function loadLang() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEYS.lang);
+        return saved === 'hi' ? 'hi' : 'en';
+      } catch (e) {
+        return 'en';
+      }
+    }
+
+    function saveLang() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.lang, currentLang);
+      } catch (e) {}
+    }
+
+    function loadSettings() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEYS.settings);
+        return saved ? { ...DEFAULT_SETTINGS, ...JSON.parse(saved) } : { ...DEFAULT_SETTINGS };
+      } catch (e) {
+        return { ...DEFAULT_SETTINGS };
+      }
+    }
+
+    function saveSettings() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(shopSettings));
+      } catch (e) {}
+    }
+
+    function loadBin() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEYS.bin);
+        return saved ? JSON.parse(saved) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveBin() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.bin, JSON.stringify(recycleBin));
+      } catch (e) {}
+      updateBinBadge();
+    }
+
+    function updateBinBadge() {
+      const count = recycleBin.length;
+      binBadge.textContent = count;
+      binBadge.classList.toggle('hidden', count === 0);
+    }
+
+    function loadHistory() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEYS.history);
+        return saved ? JSON.parse(saved) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveHistory() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(billHistory));
+      } catch (e) {}
+      updateHistoryBadge();
+    }
+
+    function updateHistoryBadge() {
+      const count = billHistory.length;
+      historyBadge.textContent = count;
+      historyBadge.classList.toggle('hidden', count === 0);
+    }
+
+    // 1-Month Free Trial Tracker (No payment wall)
+    function getTrialDaysLeft() {
+      try {
+        let startStr = localStorage.getItem(STORAGE_KEYS.trialStart);
+        if (!startStr) {
+          startStr = new Date().toISOString();
+          localStorage.setItem(STORAGE_KEYS.trialStart, startStr);
+        }
+        const elapsedMs = Date.now() - new Date(startStr).getTime();
+        const elapsedDays = Math.floor(elapsedMs / (1000 * 60 * 60 * 24));
+        return Math.max(0, TRIAL_DAYS - elapsedDays);
+      } catch (e) {
+        return TRIAL_DAYS;
+      }
+    }
+
+    function updateTrialBadge() {
+      const trialBadgeText = document.getElementById('trialBadgeText');
+      if (!trialBadgeText) return;
+      const daysLeft = getTrialDaysLeft();
+      if (daysLeft <= 0) {
+        trialBadgeText.textContent = currentLang === 'hi'
+          ? '1 महीने का फ्री ट्रायल समाप्त'
+          : '1-Month Free Trial Ended';
+      } else {
+        trialBadgeText.textContent = currentLang === 'hi'
+          ? `1 महीने का फ्री ट्रायल • ${daysLeft} दिन बाकी`
+          : `1-Month Free Trial • ${daysLeft}d left`;
+      }
+    }
+
+      // Preview modal labels
+      document.getElementById('lblPrevBillTo').textContent = t('prevBillTo');
+      document.getElementById('lblPrevInvoiceInfo').textContent = t('prevInvoiceInfo');
+      document.getElementById('lblPrevBillPrefix').textContent = t('billNo');
+      document.getElementById('lblPrevThItem').textContent = t('thItem');
+      document.getElementById('lblPrevThQty').textContent = t('thQty');
+      document.getElementById('lblPrevThRate').textContent = t('thRate');
+      document.getElementById('lblPrevThAmt').textContent = t('thAmt');
+      document.getElementById('lblPrevSubtotal').textContent = t('subtotal');
+      document.getElementById('lblPrevDiscount').textContent = t('discount');
+      document.getElementById('lblPrevGrandTotal').textContent = t('grandTotal');
+      document.getElementById('closePreviewBtn').textContent = t('close');
+      document.getElementById('printPdfBtn').textContent = t('printPdf');
+
+      // New labels: Payment, History, Save
+      document.getElementById('lblPaymentMode').textContent = t('paymentMode');
+      document.getElementById('lblPaidAmount').textContent = t('paidAmount');
+      document.getElementById('saveBillBtn').textContent = t('saveBill');
+      document.getElementById('lblHistoryTitle').textContent = t('historyTitle');
+      document.getElementById('historySearchInput').placeholder = t('historySearchPh');
+      document.getElementById('lblPrevPayMode').textContent = t('paymentMode');
+      document.getElementById('lblPrevPaid').textContent = t('paidAmount');
+      document.getElementById('lblPrevDue').textContent = t('dueBalance');
+
+      applyShopSettingsToUI();
+      updateTrialBadge();
+      renderItems();
+      renderBin();
+      renderHistory();
+      calculateTotals();
+    }
+
+    function formatINR(num) {
+      const val = Number.isFinite(num) ? num : 0;
+      return '₹' + val.toFixed(2);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => toast.classList.add('hidden'), 2200);
+    }
+
+    function renderItems() {
+      itemsContainer.innerHTML = '';
+      itemCountBadge.textContent = `${items.length} ${items.length === 1 ? t('itemSingle') : t('itemPlural')}`;
+
+      items.forEach((item, index) => {
+        const amount = (parseFloat(item.qty) || 0) * (parseFloat(item.rate) || 0);
+        const card = document.createElement('div');
+        card.className = 'brand-card p-3.5 space-y-2.5';
+        card.innerHTML = `
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] font-bold text-[#5E62B7] bg-[#F6F5FA] px-2 py-1 rounded-lg">#${index + 1}</span>
+            <input
+              type="text"
+              value="${escapeHtml(item.name)}"
+              placeholder="${escapeHtml(t('itemNamePh'))}"
+              data-id="${item.id}"
+              data-field="name"
+              class="brand-input !py-2 text-sm font-medium flex-1 item-field"
+            />
+            <button
+              type="button"
+              data-id="${item.id}"
+              title="Move to Recycle Bin"
+              class="delete-item-btn p-2 rounded-xl bg-[#F8C8E0]/35 hover:bg-[#F8C8E0]/70 text-[#28246A] transition active:scale-90"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+              </svg>
+            </button>
+          </div>
+          <div class="grid grid-cols-3 gap-2 items-end">
+            <div>
+              <label class="block text-[11px] font-semibold text-[#5E62B7] mb-1">${t('qty')}</label>
+              <input
+                type="number"
+                min="0"
+                step="any"
+                value="${item.qty}"
+                data-id="${item.id}"
+                data-field="qty"
+                class="brand-input !py-1.5 !px-2.5 text-sm font-bold text-center item-field"
+              />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-[#5E62B7] mb-1">${t('rate')}</label>
+              <input
+                type="number"
+                min="0"
+                step="any"
+                value="${item.rate}"
+                data-id="${item.id}"
+                data-field="rate"
+                class="brand-input !py-1.5 !px-2.5 text-sm font-bold text-right item-field"
+              />
+            </div>
+            <div class="text-right pb-1.5">
+              <p class="text-[10px] uppercase tracking-wider font-semibold text-[#9B8ED2]">${t('amount')}</p>
+              <p id="lineAmt-${item.id}" class="text-sm font-extrabold text-[#28246A]">${formatINR(amount)}</p>
+            </div>
+          </div>
+        `;
+        itemsContainer.appendChild(card);
+      });
+
+      document.querySelectorAll('.item-field').forEach(input => {
+        input.addEventListener('input', (e) => {
+          const id = Number(e.target.dataset.id);
+          const field = e.target.dataset.field;
+          const target = items.find(i => i.id === id);
+          if (!target) return;
+
+          if (field === 'name') {
+            target.name = e.target.value;
+          } else {
+            target[field] = e.target.value === '' ? '' : parseFloat(e.target.value);
+            const amt = (parseFloat(target.qty) || 0) * (parseFloat(target.rate) || 0);
+            const amtEl = document.getElementById(`lineAmt-${id}`);
+            if (amtEl) amtEl.textContent = formatINR(amt);
+            calculateTotals();
+          }
+        });
+      });
+
+      // Delete item -> move to Recycle Bin
+      document.querySelectorAll('.delete-item-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const id = Number(e.currentTarget.dataset.id);
+          if (items.length === 1) {
+            showToast(t('toastMinItem'));
+            return;
+          }
+          const removed = items.find(i => i.id === id);
+          if (removed) {
+            recycleBin.unshift({
+              binId: 'bin_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+              type: 'item',
+              deletedAt: new Date().toLocaleString(),
+              data: { ...removed }
+            });
+            saveBin();
+            items = items.filter(i => i.id !== id);
+            renderItems();
+            calculateTotals();
+            showToast(t('toastItemMovedBin'));
+          }
+        });
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function getTotals() {
+      const subtotal = items.reduce((sum, item) => {
+        return sum + (parseFloat(item.qty) || 0) * (parseFloat(item.rate) || 0);
+      }, 0);
+
+      const rawDisc = parseFloat(discountInput.value) || 0;
+      let discountAmt = discountMode === 'pct' ? (subtotal * rawDisc) / 100 : rawDisc;
+      if (discountAmt > subtotal) discountAmt = subtotal;
+
+      const taxable = Math.max(0, subtotal - discountAmt);
+      const gstEnabled = gstToggle.checked;
+      const gstRate = parseFloat(gstRateSelect.value) || 0;
+      const gstAmt = gstEnabled ? (taxable * gstRate) / 100 : 0;
+
+      const grandTotal = taxable + gstAmt;
+      return { subtotal, discountAmt, gstEnabled, gstRate, gstAmt, grandTotal };
+    }
+
+    function calculateTotals() {
+      const { subtotal, discountAmt, gstAmt, grandTotal } = getTotals();
+      subtotalDisplay.textContent = formatINR(subtotal);
+      discountAmountDisplay.textContent = '-' + formatINR(discountAmt);
+      gstAmountDisplay.textContent = formatINR(gstAmt);
+      grandTotalDisplay.textContent = formatINR(grandTotal);
+
+      if (!paidManuallyEdited) {
+        paidAmountInput.value = grandTotal.toFixed(2);
+      }
+      const paidVal = parseFloat(paidAmountInput.value) || 0;
+      const diff = grandTotal - paidVal;
+
+      if (diff > 0.009) {
+        lblDueBalance.textContent = t('dueBalance');
+        dueBalanceDisplay.textContent = formatINR(diff);
+        dueBalanceStrip.className = 'flex items-center justify-between px-3 py-2 rounded-xl bg-[#F8C8E0]/45 border border-[#9B8ED2]/50 text-xs';
+      } else if (diff < -0.009) {
+        lblDueBalance.textContent = t('changeLabel');
+        dueBalanceDisplay.textContent = formatINR(Math.abs(diff));
+        dueBalanceStrip.className = 'flex items-center justify-between px-3 py-2 rounded-xl bg-[#E8F8F0] border border-[#25D366]/40 text-xs';
+      } else {
+        lblDueBalance.textContent = t('dueBalance');
+        dueBalanceDisplay.textContent = formatINR(0);
+        dueBalanceStrip.className = 'flex items-center justify-between px-3 py-2 rounded-xl bg-[#F6F5FA] border border-[#9B8ED2]/30 text-xs';
+      }
+    }
+
+    // Payment Mode Pill Switcher
+    document.querySelectorAll('.pay-mode-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        paymentMode = e.currentTarget.dataset.mode;
+        document.querySelectorAll('.pay-mode-btn').forEach(b => {
+          const active = b.dataset.mode === paymentMode;
+          b.className = active
+            ? 'pay-mode-btn px-3 py-1 rounded-full text-xs font-bold bg-[#5E62B7] text-white transition'
+            : 'pay-mode-btn px-3 py-1 rounded-full text-xs font-bold bg-[#F6F5FA] text-[#5E62B7] border border-[#9B8ED2]/35 transition';
+        });
+      });
+    });
+
+    paidAmountInput.addEventListener('input', () => {
+      paidManuallyEdited = true;
+      calculateTotals();
+    });
+
+    function buildCurrentBillSnapshot() {
+      const totals = getTotals();
+      const paidVal = parseFloat(paidAmountInput.value) || 0;
+      return {
+        billNumber: billNumberInput.value || '101',
+        billDate: billDateInput.value,
+        customerName: document.getElementById('customerName').value.trim(),
+        customerPhone: document.getElementById('customerPhone').value.trim(),
+        discountMode,
+        discountValue: discountInput.value,
+        gstEnabled: gstToggle.checked,
+        gstRate: gstRateSelect.value,
+        paymentMode,
+        paidAmount: paidVal,
+        dueBalance: Math.max(0, totals.grandTotal - paidVal),
+        subtotal: totals.subtotal,
+        discountAmt: totals.discountAmt,
+        gstAmt: totals.gstAmt,
+        grandTotal: totals.grandTotal,
+        items: JSON.parse(JSON.stringify(items))
+      };
+    }
+
+    // Save Bill to History
+    document.getElementById('saveBillBtn').addEventListener('click', () => {
+      const snapshot = buildCurrentBillSnapshot();
+      snapshot.savedId = 'hist_' + Date.now();
+      snapshot.savedAt = new Date().toLocaleString();
+      billHistory.unshift(snapshot);
+      saveHistory();
+      renderHistory();
+      showToast(t('toastBillSaved'));
+    });
+
+    // Bill History Modal Logic
+    const historyModal = document.getElementById('historyModal');
+    const historySearchInput = document.getElementById('historySearchInput');
+    document.getElementById('openHistoryBtn').addEventListener('click', () => {
+      renderHistory();
+      historyModal.classList.remove('hidden');
+      historyModal.classList.add('flex');
+    });
+    document.getElementById('closeHistoryBtn').addEventListener('click', () => {
+      historyModal.classList.add('hidden');
+      historyModal.classList.remove('flex');
+    });
+    historySearchInput.addEventListener('input', renderHistory);
+
+    function renderHistory() {
+      const query = (historySearchInput.value || '').trim().toLowerCase();
+      const filtered = billHistory.filter(b => {
+        if (!query) return true;
+        return (
+          String(b.billNumber || '').toLowerCase().includes(query) ||
+          String(b.customerName || '').toLowerCase().includes(query) ||
+          String(b.customerPhone || '').toLowerCase().includes(query)
+        );
+      });
+
+      if (filtered.length === 0) {
+        historyListContainer.innerHTML = `<div class="text-center py-10 text-sm text-[#9B8ED2] font-semibold">${t('historyEmpty')}</div>`;
+        return;
+      }
+
+      historyListContainer.innerHTML = '';
+      filtered.forEach(bill => {
+        const card = document.createElement('div');
+        card.className = 'brand-card p-3.5 space-y-2';
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-extrabold text-sm text-[#28246A]">${t('billNo')}${escapeHtml(bill.billNumber)} • ${escapeHtml(bill.customerName || t('walkIn'))}</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#9B8ED2]/25 text-[#5E62B7]">${escapeHtml(bill.paymentMode || 'Cash')}</span>
+          </div>
+          <div class="flex items-center justify-between text-xs text-[#5E62B7]">
+            <span>${escapeHtml(bill.billDate || '')} ${bill.customerPhone ? '• ' + escapeHtml(bill.customerPhone) : ''}</span>
+            <span class="font-extrabold text-[#28246A]">${formatINR(bill.grandTotal)}</span>
+          </div>
+          <div class="flex items-center gap-1.5 pt-1">
+            <button type="button" data-hid="${bill.savedId}" class="hist-view-btn flex-1 py-1.5 rounded-full gradient-pill-btn text-[11px] font-bold">${t('viewPrint')}</button>
+            <button type="button" data-hid="${bill.savedId}" class="hist-wa-btn px-3 py-1.5 rounded-full whatsapp-btn text-[11px] font-bold">${t('whatsapp')}</button>
+            <button type="button" data-hid="${bill.savedId}" class="hist-del-btn px-2.5 py-1.5 rounded-full border border-[#9B8ED2] text-[#5E62B7] text-[11px] font-bold">🗑️</button>
+          </div>
+        `;
+        historyListContainer.appendChild(card);
+      });
+
+      document.querySelectorAll('.hist-view-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const bill = billHistory.find(x => x.savedId === e.currentTarget.dataset.hid);
+          if (!bill) return;
+          historyModal.classList.add('hidden');
+          historyModal.classList.remove('flex');
+          openPreviewWithSnapshot(bill);
+        });
+      });
+
+      document.querySelectorAll('.hist-wa-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const bill = billHistory.find(x => x.savedId === e.currentTarget.dataset.hid);
+          if (bill) shareBillOnWhatsApp(bill);
+        });
+      });
+
+      document.querySelectorAll('.hist-del-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const hid = e.currentTarget.dataset.hid;
+          const bill = billHistory.find(x => x.savedId === hid);
+          if (!bill) return;
+          recycleBin.unshift({
+            binId: 'bin_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            type: 'bill',
+            deletedAt: new Date().toLocaleString(),
+            data: bill
+          });
+          saveBin();
+          billHistory = billHistory.filter(x => x.savedId !== hid);
+          saveHistory();
+          renderHistory();
+          showToast(t('toastBillDeletedToBin'));
+        });
+      });
+    }
+
+    function shareBillOnWhatsApp(snapshot) {
+      const store = shopSettings.name || t('defaultShopName');
+      const itemsText = (snapshot.items || []).map(i => {
+        const qty = parseFloat(i.qty) || 0;
+        const rate = parseFloat(i.rate) || 0;
+        return `• ${i.name || t('typeItem')} (${qty} x ₹${rate.toFixed(2)}) = ₹${(qty * rate).toFixed(2)}`;
+      }).join('\n');
+
+      let msg = '';
+      if (currentLang === 'hi') {
+        msg = `*${store}*\nबिल #${snapshot.billNumber} | तारीख: ${snapshot.billDate}\nकस्टमर: ${snapshot.customerName || t('walkIn')}\n\n${itemsText}\n\nसब-टोटल: ₹${snapshot.subtotal.toFixed(2)}`;
+        if (snapshot.discountAmt > 0) msg += `\nछूट: -₹${snapshot.discountAmt.toFixed(2)}`;
+        if (snapshot.gstEnabled && snapshot.gstAmt > 0) msg += `\nGST (${snapshot.gstRate}%): ₹${snapshot.gstAmt.toFixed(2)}`;
+        msg += `\n*कुल राशि: ₹${snapshot.grandTotal.toFixed(2)}*\nपेमेंट मोड: ${snapshot.paymentMode}\nजमा: ₹${snapshot.paidAmount.toFixed(2)} | बाकी: ₹${snapshot.dueBalance.toFixed(2)}`;
+      } else {
+        msg = `*${store}*\nBill #${snapshot.billNumber} | Date: ${snapshot.billDate}\nCustomer: ${snapshot.customerName || t('walkIn')}\n\n${itemsText}\n\nSubtotal: ₹${snapshot.subtotal.toFixed(2)}`;
+        if (snapshot.discountAmt > 0) msg += `\nDiscount: -₹${snapshot.discountAmt.toFixed(2)}`;
+        if (snapshot.gstEnabled && snapshot.gstAmt > 0) msg += `\nGST (${snapshot.gstRate}%): ₹${snapshot.gstAmt.toFixed(2)}`;
+        msg += `\n*Grand Total: ₹${snapshot.grandTotal.toFixed(2)}*\nPayment Mode: ${snapshot.paymentMode}\nPaid: ₹${snapshot.paidAmount.toFixed(2)} | Due: ₹${snapshot.dueBalance.toFixed(2)}`;
+      }
+
+      const rawPhone = String(snapshot.customerPhone || '').replace(/\D/g, '');
+      const waPhone = rawPhone.length === 10 ? '91' + rawPhone : rawPhone;
+      const url = waPhone
+        ? `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`
+        : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      window.open(url, '_blank');
+    }
+
+    // Language Toggle Handler
+    document.getElementById('langToggleBtn').addEventListener('click', () => {
+      currentLang = currentLang === 'en' ? 'hi' : 'en';
+      saveLang();
+      applyLanguage();
+    });
+
+    // Add New Item
+    document.getElementById('addItemBtn').addEventListener('click', () => {
+      items.push({ id: Date.now(), name: '', qty: 1, rate: 0 });
+      renderItems();
+      calculateTotals();
+    });
+
+    // Discount Mode Toggle
+    discTypeRs.addEventListener('click', () => {
+      discountMode = 'rs';
+      discTypeRs.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#5E62B7] text-white transition';
+      discTypePct.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold text-[#5E62B7] transition';
+      calculateTotals();
+    });
+
+    discTypePct.addEventListener('click', () => {
+      discountMode = 'pct';
+      discTypePct.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#5E62B7] text-white transition';
+      discTypeRs.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold text-[#5E62B7] transition';
+      calculateTotals();
+    });
+
+    discountInput.addEventListener('input', calculateTotals);
+
+    // GST Toggle
+    gstToggle.addEventListener('change', () => {
+      gstRateSelect.classList.toggle('hidden', !gstToggle.checked);
+      calculateTotals();
+    });
+    gstRateSelect.addEventListener('change', calculateTotals);
+
+    // Reset Bill (archives non-empty bill snapshot into Recycle Bin)
+    document.getElementById('resetBillBtn').addEventListener('click', () => {
+      const hasMeaningfulData = items.some(i => (i.name && i.name.trim() !== '') || (parseFloat(i.rate) || 0) > 0);
+      if (hasMeaningfulData) {
+        const totals = getTotals();
+        recycleBin.unshift({
+          binId: 'bin_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          type: 'bill',
+          deletedAt: new Date().toLocaleString(),
+          data: {
+            billNumber: billNumberInput.value,
+            billDate: billDateInput.value,
+            customerName: document.getElementById('customerName').value,
+            customerPhone: document.getElementById('customerPhone').value,
+            discountMode,
+            discountValue: discountInput.value,
+            gstEnabled: gstToggle.checked,
+            gstRate: gstRateSelect.value,
+            items: JSON.parse(JSON.stringify(items)),
+            grandTotal: totals.grandTotal
+          }
+        });
+        saveBin();
+      }
+
+      document.getElementById('customerName').value = '';
+      document.getElementById('customerPhone').value = '';
+      discountInput.value = 0;
+      gstToggle.checked = false;
+      gstRateSelect.classList.add('hidden');
+      paidManuallyEdited = false;
+      const nextBill = (parseInt(billNumberInput.value, 10) || 100) + 1;
+      billNumberInput.value = String(nextBill);
+      items = [{ id: Date.now(), name: '', qty: 1, rate: 0 }];
+      renderItems();
+      calculateTotals();
+      showToast(hasMeaningfulData ? t('toastBillMovedBin') : t('toastNewBill'));
+    });
+
+    // Recycle Bin Modal & Rendering
+    const binModal = document.getElementById('binModal');
+    document.getElementById('openBinBtn').addEventListener('click', () => {
+      renderBin();
+      binModal.classList.remove('hidden');
+      binModal.classList.add('flex');
+    });
+    document.getElementById('closeBinBtn').addEventListener('click', () => {
+      binModal.classList.add('hidden');
+      binModal.classList.remove('flex');
+    });
+
+    document.querySelectorAll('.bin-tab').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        activeBinTab = e.currentTarget.dataset.tab;
+        document.querySelectorAll('.bin-tab').forEach(b => {
+          const isActive = b.dataset.tab === activeBinTab;
+          b.className = isActive
+            ? 'bin-tab px-3 py-1 rounded-full text-xs font-bold bg-[#5E62B7] text-white transition'
+            : 'bin-tab px-3 py-1 rounded-full text-xs font-bold bg-[#F6F5FA] text-[#5E62B7] transition';
+        });
+        renderBin();
+      });
+    });
+
+    document.getElementById('emptyBinBtn').addEventListener('click', () => {
+      if (recycleBin.length === 0) return;
+      recycleBin = [];
+      saveBin();
+      renderBin();
+      showToast(t('toastBinEmptied'));
+    });
+
+    function renderBin() {
+      const filtered = recycleBin.filter(entry => activeBinTab === 'all' || entry.type === activeBinTab);
+      if (filtered.length === 0) {
+        binListContainer.innerHTML = `<div class="text-center py-10 text-sm text-[#9B8ED2] font-semibold">${t('binEmptyMsg')}</div>`;
+        return;
+      }
+
+      binListContainer.innerHTML = '';
+      filtered.forEach(entry => {
+        const card = document.createElement('div');
+        card.className = 'brand-card p-3.5 space-y-2';
+
+        const isBill = entry.type === 'bill';
+        const badgeText = isBill ? t('typeBill') : t('typeItem');
+        const badgeClass = isBill ? 'bg-[#28246A] text-white' : 'bg-[#F8C8E0]/65 text-[#28246A]';
+
+        let summaryHtml = '';
+        if (isBill) {
+          const d = entry.data;
+          summaryHtml = `
+            <p class="font-bold text-sm text-[#28246A]">${t('billNo')}${escapeHtml(d.billNumber || '')} — ${escapeHtml(d.customerName || t('walkIn'))}</p>
+            <p class="text-xs text-[#5E62B7]">${d.items.length} ${d.items.length === 1 ? t('itemSingle') : t('itemPlural')} • <span class="font-bold text-[#28246A]">${formatINR(d.grandTotal)}</span></p>
+          `;
+        } else {
+          const d = entry.data;
+          const amt = (parseFloat(d.qty) || 0) * (parseFloat(d.rate) || 0);
+          summaryHtml = `
+            <p class="font-bold text-sm text-[#28246A]">${escapeHtml(d.name || t('typeItem'))}</p>
+            <p class="text-xs text-[#5E62B7]">${t('qty')}: ${d.qty} × ${formatINR(parseFloat(d.rate) || 0)} = <span class="font-bold text-[#28246A]">${formatINR(amt)}</span></p>
+          `;
+        }
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] uppercase tracking-wider font-extrabold px-2.5 py-0.5 rounded-full ${badgeClass}">${badgeText}</span>
+            <span class="text-[10px] text-[#9B8ED2]">${escapeHtml(entry.deletedAt || '')}</span>
+          </div>
+          ${summaryHtml}
+          <div class="flex items-center gap-2 pt-1">
+            <button type="button" data-bin-id="${entry.binId}" class="restore-bin-btn flex-1 py-1.5 rounded-full gradient-pill-btn text-xs font-bold">${t('restore')}</button>
+            <button type="button" data-bin-id="${entry.binId}" class="perm-del-btn px-3 py-1.5 rounded-full border border-[#9B8ED2] text-[#5E62B7] text-xs font-bold hover:bg-[#F8C8E0]/40">${t('deletePerm')}</button>
+          </div>
+        `;
+        binListContainer.appendChild(card);
+      });
+
+      document.querySelectorAll('.restore-bin-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const binId = e.currentTarget.dataset.binId;
+          const entry = recycleBin.find(x => x.binId === binId);
+          if (!entry) return;
+
+          if (entry.type === 'item') {
+            items.push({ ...entry.data, id: Date.now() + Math.floor(Math.random() * 1000) });
+            showToast(t('toastItemRestored'));
+          } else {
+            const d = entry.data;
+            billNumberInput.value = d.billNumber || billNumberInput.value;
+            billDateInput.value = d.billDate || billDateInput.value;
+            document.getElementById('customerName').value = d.customerName || '';
+            document.getElementById('customerPhone').value = d.customerPhone || '';
+            discountMode = d.discountMode || 'rs';
+            discountInput.value = d.discountValue || 0;
+            gstToggle.checked = !!d.gstEnabled;
+            gstRateSelect.value = d.gstRate || '18';
+            gstRateSelect.classList.toggle('hidden', !gstToggle.checked);
+            items = JSON.parse(JSON.stringify(d.items || []));
+            binModal.classList.add('hidden');
+            binModal.classList.remove('flex');
+            showToast(t('toastBillRestored'));
+          }
+
+          recycleBin = recycleBin.filter(x => x.binId !== binId);
+          saveBin();
+          renderItems();
+          calculateTotals();
+          renderBin();
+        });
+      });
+
+      document.querySelectorAll('.perm-del-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const binId = e.currentTarget.dataset.binId;
+          recycleBin = recycleBin.filter(x => x.binId !== binId);
+          saveBin();
+          renderBin();
+          showToast(t('toastDeletedPerm'));
+        });
+      });
+    }
+
+    // Settings Modal Logic
+    const settingsModal = document.getElementById('settingsModal');
+    document.getElementById('openSettingsBtn').addEventListener('click', () => {
+      document.getElementById('settingShopName').value = shopSettings.name;
+      document.getElementById('settingShopAddress').value = shopSettings.address;
+      document.getElementById('settingShopPhone').value = shopSettings.phone;
+      document.getElementById('settingShopGst').value = shopSettings.gstin;
+      document.getElementById('settingShopFooter').value = shopSettings.footer;
+      settingsModal.classList.remove('hidden');
+      settingsModal.classList.add('flex');
+    });
+
+    document.getElementById('closeSettingsBtn').addEventListener('click', () => {
+      settingsModal.classList.add('hidden');
+      settingsModal.classList.remove('flex');
+    });
+
+    document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+      shopSettings = {
+        name: document.getElementById('settingShopName').value.trim(),
+        address: document.getElementById('settingShopAddress').value.trim() || DEFAULT_SETTINGS.address,
+        phone: document.getElementById('settingShopPhone').value.trim(),
+        gstin: document.getElementById('settingShopGst').value.trim().toUpperCase(),
+        footer: document.getElementById('settingShopFooter').value.trim()
+      };
+      saveSettings();
+      applyShopSettingsToUI();
+      settingsModal.classList.add('hidden');
+      settingsModal.classList.remove('flex');
+      showToast(t('toastSaved'));
+    });
+
+    // Preview / PDF Modal Logic
+    const previewModal = document.getElementById('previewModal');
+    const printableReceipt = document.getElementById('printableReceipt');
+
+    function openPreviewWithSnapshot(snapshot) {
+      activePreviewSnapshot = snapshot;
+      document.getElementById('prevShopName').textContent = shopSettings.name || t('defaultShopName');
+      document.getElementById('prevShopAddress').textContent = shopSettings.address || DEFAULT_SETTINGS.address;
+      const metaParts = [];
+      if (shopSettings.phone) metaParts.push('Ph: ' + shopSettings.phone);
+      if (shopSettings.gstin) metaParts.push('GSTIN: ' + shopSettings.gstin);
+      document.getElementById('prevShopMeta').textContent = metaParts.join(' | ');
+
+      document.getElementById('prevCustomerName').textContent = snapshot.customerName || t('walkIn');
+      document.getElementById('prevCustomerPhone').textContent = snapshot.customerPhone ? 'Ph: ' + snapshot.customerPhone : '';
+      document.getElementById('prevBillNo').textContent = snapshot.billNumber || '101';
+      document.getElementById('prevBillDate').textContent = snapshot.billDate || '';
+
+      const tbody = document.getElementById('prevItemsBody');
+      tbody.innerHTML = '';
+      (snapshot.items || []).forEach(item => {
+        const qty = parseFloat(item.qty) || 0;
+        const rate = parseFloat(item.rate) || 0;
+        const amt = qty * rate;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="py-2 font-medium">${escapeHtml(item.name || t('typeItem'))}</td>
+          <td class="py-2 text-center">${qty}</td>
+          <td class="py-2 text-right">${rate.toFixed(2)}</td>
+          <td class="py-2 text-right font-bold">${amt.toFixed(2)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById('prevSubtotal').textContent = formatINR(snapshot.subtotal);
+
+      const discRow = document.getElementById('prevDiscountRow');
+      if (snapshot.discountAmt > 0) {
+        discRow.classList.remove('hidden');
+        document.getElementById('prevDiscount').textContent = '-' + formatINR(snapshot.discountAmt);
+      } else {
+        discRow.classList.add('hidden');
+      }
+
+      const gstRow = document.getElementById('prevGstRow');
+      if (snapshot.gstEnabled && snapshot.gstAmt > 0) {
+        gstRow.classList.remove('hidden');
+        document.getElementById('prevGstLabel').textContent = `${t('gst')} (${snapshot.gstRate}%)`;
+        document.getElementById('prevGst').textContent = formatINR(snapshot.gstAmt);
+      } else {
+        gstRow.classList.add('hidden');
+      }
+
+      document.getElementById('prevGrandTotal').textContent = formatINR(snapshot.grandTotal);
+      document.getElementById('prevPayMode').textContent = snapshot.paymentMode || 'Cash';
+      document.getElementById('prevPaid').textContent = formatINR(snapshot.paidAmount || 0);
+      document.getElementById('prevDue').textContent = formatINR(snapshot.dueBalance || 0);
+      document.getElementById('prevFooterMsg').textContent = shopSettings.footer || t('defaultFooter');
+
+      previewModal.classList.remove('hidden');
+    }
+
+    document.getElementById('previewPdfBtn').addEventListener('click', () => {
+      openPreviewWithSnapshot(buildCurrentBillSnapshot());
+    });
+
+    document.getElementById('whatsappShareBtn').addEventListener('click', () => {
+      if (activePreviewSnapshot) shareBillOnWhatsApp(activePreviewSnapshot);
+    });
+
+    // Thermal Printer Format Toggle (Standard / 58mm / 80mm)
+    document.querySelectorAll('.print-fmt-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        printFormat = e.currentTarget.dataset.format;
+        document.querySelectorAll('.print-fmt-btn').forEach(b => {
+          const active = b.dataset.format === printFormat;
+          b.className = active
+            ? 'print-fmt-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#5E62B7] text-white transition'
+            : 'print-fmt-btn px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#F6F5FA] text-[#5E62B7] border border-[#9B8ED2]/35 transition';
+        });
+        printableReceipt.classList.remove('thermal-preview-58', 'thermal-preview-80');
+        document.body.classList.remove('print-thermal-58', 'print-thermal-80');
+        if (printFormat === '58') {
+          printableReceipt.classList.add('thermal-preview-58');
+          document.body.classList.add('print-thermal-58');
+        } else if (printFormat === '80') {
+          printableReceipt.classList.add('thermal-preview-80');
+          document.body.classList.add('print-thermal-80');
+        }
+      });
+    });
+
+    document.getElementById('closePreviewBtn').addEventListener('click', () => {
+      previewModal.classList.add('hidden');
+    });
+
+    document.getElementById('printPdfBtn').addEventListener('click', () => {
+      window.print();
+    });
+
+    init();
+  </script>
+</body>
+</html>
