@@ -10,7 +10,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-
+<link rel="manifest" href="/Bill-app/manifest.json">
+<meta name="theme-color" content="#2b1652">
   <style>
     :root {
       --indigo-deep: #28246A;
@@ -18,14 +19,16 @@
       --lavender-soft: #9B8ED2;
       --pink-pastel: #F8C8E0;
       --bg-tint: #F6F5FA;
-    }
+    
+      }
 
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
     }
+  
 
-    body {
+    </body>
       font-family: 'Solomon Sans', 'Outfit', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: #ECEAF4;
       color: var(--indigo-deep);
@@ -1595,6 +1598,15 @@
     });
 
     init();
+    
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("/Bill-app/sw.js");
+    });
+  }
+
   </script>
 </body>
 </html>
+
+  
