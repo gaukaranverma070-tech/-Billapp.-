@@ -2,20 +2,20 @@
   "name": "Bilzo - Billing Generator",
   "short_name": "Bilzo",
   "description": "Bilingual mobile billing generator app",
-  "start_url": "/Bill-app/",
-  "scope": "/Bill-app/",
+  "start_url": "/Billapp./",
+  "scope": "/Billapp./",
   "display": "standalone",
   "background_color": "#2b1652",
   "theme_color": "#2b1652",
   "icons": [
     {
-      "src": "/Bill-app/icon-192.png",
+      "src": "/Billapp./icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "/Bill-app/icon-512.png",
+      "src": "/Billapp./"  icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
