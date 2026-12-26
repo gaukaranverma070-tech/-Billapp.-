@@ -1,8 +1,8 @@
 const CACHE_NAME = "bilzo-v1";
 const ASSETS_TO_CACHE = [
-  "/Bill-app/",
-  "/Bill-app/index.html",
-  "/Bill-app/manifest.json"
+  "/Billapp./",
+  "/Billapp./index.html",
+  "/Billapp./manifest.json"
 ];
 
 self.addEventListener("install", (event) => {
@@ -29,7 +29,7 @@ self.addEventListener("fetch", (event) => {
     caches.match(event.request).then((cached) => {
       return (
         cached ||
-        fetch(event.request).catch(() => caches.match("/Bill-app/index.html"))
+        fetch(event.request).catch(() => caches.match("/Billapp./index.html"))
       );
     })
   );
